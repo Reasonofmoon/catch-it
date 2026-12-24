@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Catch It! A listening game</title>
+<meta name="description" content="A free English listening game. Read the question, play the video, and hit CATCH the moment you hear the answer.">
+<link rel="canonical" href="https://moonlang.com/catch-it/">
+<meta property="og:title" content="Catch It! 영어 듣기 게임">
+<meta property="og:description" content="질문을 먼저 읽고, 답이 들리는 순간 CATCH! 무료 영어 듣기 게임입니다.">
+<meta property="og:url" content="https://moonlang.com/catch-it/">
+<link rel="icon" href="data:,">
+<style>
+:root{--sun:#ffd21f;--ink:#15171c;--soft:#555b66;--line:#d5d8de;--bg:#f3f5f8;--hit:#0a7a4b;--miss:#c62a1b;--late:#8a5a00;--blue:#1b46c9;--buzz:#e23a26;
+--ui:"Avenir Next","Segoe UI Variable Text","Segoe UI",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--ui);min-height:100vh;overflow-wrap:break-word}
+h1,h2,h3,p{margin:0}button{font:inherit;color:inherit;cursor:pointer}button:disabled{cursor:default}
+[hidden]{display:none!important}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ko{display:none;color:var(--soft);font-size:.92em;word-break:keep-all}body.help .ko{display:block}
+.top{background:var(--sun)}
+.top>div{max-width:1240px;margin:auto;padding:10px 20px;display:flex;align-items:center;gap:10px 20px}
+.brand{font-weight:900;font-size:20px;margin-right:auto}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.tog{background:none;border:2px solid var(--ink);border-radius:6px;padding:4px 12px;min-height:38px;font-size:15px;font-weight:700;white-space:nowrap}
+.tog[aria-pressed=true]{background:var(--ink);color:#fff}
+main{max-width:1240px;margin:auto;padding:20px}
+.btn{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:10px 18px;font-weight:700;min-height:48px}
+.btn:hover:not(:disabled){background:#fff6cc}.btn.main{background:var(--ink);color:#fff}.btn.main:hover:not(:disabled){background:#33384a}
+.btn:disabled{color:#777d88;border-color:#b9bec7}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+/* intro */
+.intro{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;padding-top:28px;align-items:start}
+.intro h1{font-size:clamp(46px,8vw,92px);line-height:1;font-weight:900;margin-bottom:18px}
+.intro .lead{font-size:21px;max-width:29em;margin-bottom:20px}
+.steps{margin:0 0 26px;padding-left:1.3em}.steps li{padding:4px 0}.steps li::marker{font-weight:800}
+.card{background:#fff;border-radius:10px;padding:20px 22px}
+.card h2{font-size:19px;margin-bottom:8px}
+.words{margin:0}.words div{padding:8px 0;border-top:1px solid var(--line)}.words dt{font-weight:800}.words dd{margin:0;color:var(--soft)}
+.credit{font-size:14.5px;color:var(--soft);margin-top:18px}.credit a{color:var(--blue)}
+
+/* game */
+.game{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.screen{aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden;position:relative}
+.screen iframe{width:100%;height:100%;border:0;display:block}
+.tape{position:relative;height:42px;margin:14px 0 4px;background:var(--ink);border-radius:6px;overflow:hidden}
+.zone,.band,.pin,.head{position:absolute;top:0;bottom:0}
+.zone{background:#4a5063}.band{background:#23b877;top:24px}.head{width:3px;background:#fff}
+.pin{width:14px;margin-left:-7px;top:3px;height:20px;bottom:auto;background:var(--sun);clip-path:polygon(0 0,100% 0,50% 100%)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14.5px;color:var(--soft);margin-bottom:12px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+.controls{display:flex;gap:12px;align-items:stretch}
+.buzz{flex:1;background:var(--buzz);color:#fff;border:0;border-bottom:6px solid #971f10;border-radius:12px;font-size:28px;font-weight:900;min-height:72px;padding:4px 12px}
+.buzz:hover:not(:disabled){background:#cf301d}.buzz:active:not(:disabled){transform:translateY(4px);border-bottom-width:2px}
+.buzz:disabled{background:#c9cdd5;border-color:#a9afba;color:#5a606c}
+.panel{background:#fff;border-radius:10px;padding:22px;min-height:380px}
+.panel .kind{font-weight:700;color:var(--blue)}
+.panel h2{font-size:25px;line-height:1.3;margin:4px 0 12px}
+.note{color:var(--soft);margin-bottom:16px}
+.opts{display:grid;gap:10px;margin:14px 0}
+.opt{text-align:left;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:11px 14px;font-weight:600;min-height:52px}
+.opt:hover:not(:disabled){background:#fff6cc}
+.verdict{font-size:30px;font-weight:900;line-height:1.2;margin-bottom:8px}.good{color:var(--hit)}.bad{color:var(--miss)}.mid{color:var(--late)}
+.pts{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-bottom:14px}.pts td{padding:5px 0;border-bottom:1px solid var(--line)}.pts td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+.exp{display:grid;gap:12px;margin-bottom:18px}.exp h3{font-size:16px}
+.err{background:#fff;border-radius:10px;padding:24px;max-width:720px;margin:40px auto}.err code{background:var(--bg);padding:2px 6px}
+
+/* cases + end */
+.wide{max-width:820px;margin:auto}.wide h1{font-size:clamp(34px,5vw,52px);line-height:1.1;font-weight:900}
+.case{font-size:21px;margin:14px 0}
+.log{list-style:none;margin:20px 0;padding:0;background:#fff;border-radius:10px}
+.log li{display:grid;grid-template-columns:1fr auto;gap:0 16px;padding:12px 18px;border-bottom:1px solid var(--line)}.log li:last-child{border:0}
+.log .d{grid-column:1/-1;color:var(--soft);font-size:15.5px}
+textarea{width:100%;font:inherit;padding:12px;border:2px solid var(--ink);border-radius:8px;min-height:92px;background:#fff;color:var(--ink)}
+label{font-weight:700;display:block;margin:20px 0 6px}
+@media(max-width:900px){
+ .intro,.game{grid-template-columns:minmax(0,1fr)}.intro{gap:24px;padding-top:6px}main{padding:14px}
+ .top>div{padding:8px 14px;gap:10px;font-size:15px}.brand{font-size:17px}
+ .game{gap:14px}.left{position:sticky;top:0;z-index:3;background:var(--bg);padding-bottom:8px}.tape{height:30px;margin:8px 0 2px}.band{top:17px}.pin{height:14px}.legend{display:none}
+ .buzz{min-height:58px;font-size:23px}.panel{padding:16px;min-height:0}.panel h2{font-size:21px}.key{display:none}.controls .btn{padding:8px 12px;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <span class="brand">Catch It!</span>
+  <span class="num" id="where"></span><span class="num" id="score"></span>
+  <button class="tog" id="help" type="button" aria-pressed="false">한국어 도움</button>
+</div></header>
+<main id="main"></main>
+
+<!--
+  To make a new lesson, change only this list.
+  from/to = seconds of the listening zone. ev = seconds where the answer is spoken.
+  The first option is the correct one. The game shuffles them.
+-->
+<script type="application/json" id="lesson">
+{
+ "video":"MMmOLN5zBLY","length":304,
+ "title":"The benefits of a bilingual brain","by":"Mia Nacamulli, TED-Ed",
+ "words":[
+  ["acquire","to get or learn something over time","습득하다"],
+  ["primary language","the language you know first or best","주 언어, 모국어"],
+  ["hemisphere","one half of the brain","(뇌의) 반구"],
+  ["plasticity","the ability to change and adapt","가소성, 변하는 능력"],
+  ["cognitive","related to thinking and learning","인지의"],
+  ["flawed","having mistakes or weak points","결함이 있는"]],
+ "missions":[
+  {"kind":"A general fact","from":0,"to":64,"ev":[50,57],
+   "q":"What is true of most bilingual people?","ko":"대부분의 이중 언어 사용자에 대해 맞는 것은?",
+   "o":[["They use their two languages in unequal amounts.",""],
+        ["They are equally good at both languages.","That describes a balanced bilingual. The speaker says most people are different.","그것은 '균형 잡힌' 이중 언어 사용자이고, 대부분은 다르다고 했습니다."],
+        ["They write better than they speak.","Speaking and writing are both active skills. The speaker does not rank them.","말하기와 쓰기는 둘 다 능동적 기술로 묶였을 뿐, 우열은 없습니다."],
+        ["They learned both languages at home.","People acquire languages in different situations, not only at home.","언어를 습득하는 상황은 사람마다 다르다고 했습니다."]],
+   "cue":"most bilinguals … in varying proportions","why":"The word “while” sets up a contrast. First comes the balanced case, then the usual one.","whyKo":"while이 대조를 만듭니다. 균형 잡힌 경우를 먼저 말하고, 일반적인 경우를 뒤에 말합니다."},
+  {"kind":"The right person","from":64,"to":113,"ev":[96,107],
+   "q":"Who learns a new language by passing it through the first one?","ko":"새 언어를 모국어에 거쳐서 배우는 사람은 누구인가?",
+   "o":[["Gabriella’s parents",""],
+        ["Gabriella","She builds both languages at the same time, with one set of concepts.","가브리엘라는 하나의 개념 체계로 두 언어를 동시에 익힙니다."],
+        ["Gabriella’s brother","He keeps two sets of concepts, one for school and one for home and friends.","오빠는 학교용과 집·친구용, 두 개의 개념 체계를 씁니다."],
+        ["The whole family","Each person in the family is an example of a different type.","가족은 서로 다른 세 유형의 예입니다."]],
+   "cue":"filtering it through their primary language","why":"Three people, three types. “Finally” tells you the last type is coming.","whyKo":"세 사람이 세 유형을 보여 줍니다. Finally가 마지막 유형을 알리는 신호입니다."},
+  {"kind":"A reason","from":113,"to":170,"ev":[148,165],
+   "q":"Why might children learn languages more easily than adults?","ko":"아이들이 어른보다 언어를 더 쉽게 배우는 이유로 제시된 것은?",
+   "o":[["Their brains can use both halves for language.",""],
+        ["Their left hemisphere is already in control.","That is closer to most adults, whose language sits mainly on one side.","그것은 언어가 한쪽 반구에 치우친 어른 쪽 설명에 가깝습니다."],
+        ["They spend more hours practising.","Practice time is never given as the reason.","연습 시간은 이유로 나오지 않습니다."],
+        ["They do not worry about their accent.","Accent comes up earlier, in a different point about proficiency.","억양은 앞부분에서 능숙도를 말할 때 나온 내용입니다."]],
+   "cue":"lets them use both hemispheres","why":"“Because” introduces the reason. This idea is called the critical period hypothesis, so the speaker presents it as a theory.","whyKo":"because 뒤에 이유가 나옵니다. '결정적 시기 가설'이라는 이론으로 소개한 내용입니다."},
+  {"kind":"A contrast","from":170,"to":190,"ev":[172,186],
+   "q":"What did research find about people who learn a language as adults?","ko":"어른이 되어 언어를 배운 사람에 대해 연구가 밝힌 것은?",
+   "o":[["They face problems more rationally in the new language.",""],
+        ["They become more emotional in the new language.","It is the opposite. They showed less emotional bias.","반대입니다. 감정적 치우침이 더 적었습니다."],
+        ["They understand the social context better than children.","The speaker links that wider grasp to learning in childhood.","사회적·정서적 맥락 이해는 어릴 때 배운 경우와 연결됩니다."],
+        ["They think more clearly in their native language.","The rational approach appeared in the second language, not the native one.","더 이성적인 태도는 모국어가 아니라 제2언어에서 나타났습니다."]],
+   "cue":"less emotional bias and a more rational approach","why":"“Conversely” turns the topic from children to adults.","whyKo":"Conversely가 아이 이야기에서 어른 이야기로 방향을 바꿉니다."},
+  {"kind":"A number","from":190,"to":218,"ev":[203,214],
+   "q":"What can be delayed by as much as five years?","ko":"최대 5년까지 늦출 수 있는 것은?",
+   "o":[["The start of diseases such as dementia",""],
+        ["The loss of a first language","Losing a language is not discussed.","언어를 잊는 이야기는 나오지 않습니다."],
+        ["The growth of grey matter","Grey matter is denser in bilingual brains. No number is given for it.","회백질은 밀도가 더 높다고 했고, 숫자는 없습니다."],
+        ["A child’s first words","That sounds like the old view. The number five is not about children.","옛 관점과 비슷하게 들리지만, 5년은 아이 이야기가 아닙니다."]],
+   "cue":"delay the onset of diseases","why":"“Onset” means the beginning. The brain gets a lifelong workout, and that may push the disease later.","whyKo":"onset은 '시작'입니다. 평생 이어지는 두뇌 운동이 발병을 늦출 수 있다는 뜻입니다."},
+  {"kind":"The speaker’s opinion","from":218,"to":240,"ev":[227,235],
+   "q":"What does the speaker think of the old view from before the 1960s?","ko":"1960년대 이전의 옛 견해를 화자는 어떻게 보는가?",
+   "o":[["It came mostly from weak research.",""],
+        ["It was right about children’s development.","The speaker reports this view but does not agree with it.","화자는 이 견해를 전할 뿐, 동의하지 않습니다."],
+        ["It was too kind to bilingual children.","The old view was negative. It called bilingualism a handicap.","옛 견해는 부정적이었습니다. 이중 언어를 약점으로 보았습니다."],
+        ["It is still supported by most experts.","The benefits may seem obvious now. Earlier experts would be surprised.","지금은 장점이 당연해 보이고, 옛 전문가라면 놀랐을 것이라고 했습니다."]],
+   "cue":"based largely on flawed studies","why":"One small adjective gives the opinion away. Listen for words like “flawed” at the end of a report.","whyKo":"작은 형용사 하나가 의견을 드러냅니다. 설명 끝에 붙는 flawed 같은 말을 잡으세요."},
+  {"kind":"A careful conclusion","from":240,"to":290,"ev":[262,271],
+   "q":"So, does being bilingual make you smarter?","ko":"그래서, 이중 언어를 쓰면 더 똑똑해질까?",
+   "o":[["Not necessarily, but it keeps the brain healthy and active.",""],
+        ["Yes, it raises intelligence at any age.","“May not necessarily” is a warning against this strong claim.","may not necessarily는 이런 강한 주장을 막는 말입니다."],
+        ["No, it slows the brain down.","Reaction times rose in some tests, but the effort may strengthen the brain.","일부 시험에서 반응이 느려졌지만, 그 노력이 뇌를 강하게 할 수 있다고 했습니다."],
+        ["Only if you start as a child.","The speaker says it is never too late.","언제 시작해도 늦지 않다고 했습니다."]],
+   "cue":"may not necessarily make you smarter","why":"“While A, B” puts the weight on B. The main message comes in the second half.","whyKo":"While A, B 구조에서는 B에 무게가 실립니다. 핵심은 뒤쪽에 나옵니다."}],
+ "cases":[
+  {"t":"Minjun is two. His father speaks Korean to him and his mother speaks English. When he meets a dog, he learns both words for it at once.","ko":"민준이는 두 살입니다. 아빠는 한국어, 엄마는 영어로 말합니다. 개를 보면 두 단어를 한꺼번에 배웁니다.",
+   "o":["Compound bilingual","Coordinate bilingual","Subordinate bilingual"],"a":0,
+   "why":"One idea, two words, learned together. That is Gabriella’s type.","whyKo":"개념 하나에 단어 둘을 함께 배웁니다. 가브리엘라와 같은 유형입니다."},
+  {"t":"Mr. Lee started Spanish at 52. Before he answers, he turns every sentence into Korean in his head, then back into Spanish.","ko":"이 선생님은 52세에 스페인어를 시작했습니다. 대답하기 전에 문장을 머릿속에서 한국어로 바꾸고 다시 스페인어로 옮깁니다.",
+   "o":["Compound bilingual","Coordinate bilingual","Subordinate bilingual"],"a":2,
+   "why":"His new language is filtered through his first one, like Gabriella’s parents.","whyKo":"새 언어를 모국어로 걸러 배웁니다. 가브리엘라의 부모와 같습니다."},
+  {"t":"Sora is fifteen. She thinks and jokes in English at school. At home and with old friends, she lives in Korean. The two worlds rarely mix.","ko":"소라는 열다섯 살입니다. 학교에서는 영어로 생각하고 농담합니다. 집과 옛 친구들 사이에서는 한국어로 삽니다. 두 세계는 거의 섞이지 않습니다.",
+   "o":["Compound bilingual","Coordinate bilingual","Subordinate bilingual"],"a":1,
+   "why":"Two settings, two sets of concepts. That is the brother’s type.","whyKo":"두 환경, 두 개념 체계입니다. 오빠와 같은 유형입니다."},
+  {"t":"Daniel has a strong accent after twenty years in Brazil. A friend says, “Your accent proves you will never be fully proficient.” Would the speaker agree?","ko":"다니엘은 브라질에서 20년을 살았지만 억양이 강합니다. 친구가 \"그 억양을 보면 넌 절대 완전히 능숙해질 수 없어\"라고 합니다. 화자는 동의할까요?",
+   "o":["Yes, accent shows proficiency.","No, accent does not decide it."],"a":1,
+   "why":"The speaker says every type can become fully proficient, whatever the accent.","whyKo":"화자는 억양과 상관없이 모든 유형이 완전히 능숙해질 수 있다고 했습니다."}]
+}
+</script>
+<script>
+(() => {
+'use strict';
+const D = JSON.parse(document.getElementById('lesson').textContent), $ = id => document.getElementById(id), main = $('main');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ko = s => s ? `<span class="ko" lang="ko">${esc(s)}</span>` : '';
+const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const GRACE = 4, CASE = 75;
+let G = null, P = null, ready = false, clip = null, playing = false;
+
+/* sound */
+let ac; const tone = (f, d, to = f, type = 'triangle') => { try { ac ||= new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d); } catch {} };
+
+$('help').onclick = () => { const on = document.body.classList.toggle('help'); $('help').setAttribute('aria-pressed', on); };
+
+/* ---------- intro ---------- */
+function intro() {
+  G = null; stopPlayer(); $('where').textContent = $('score').textContent = '';
+  const web = location.protocol.startsWith('http');
+  main.innerHTML = `<section class="intro"><div>
+    <h1>Catch It!</h1>
+    <p class="lead">Watch a TED-Ed video with a question in mind. The moment you hear the answer, hit the button.${ko('질문을 품고 TED-Ed 영상을 보세요. 답이 들리는 순간 버튼을 누르세요.')}</p>
+    <ol class="steps">
+      <li>Read the question, then press play.${ko('질문을 읽고 재생합니다.')}</li>
+      <li>Hit <b>CATCH</b> when you hear the answer. The choices appear only after that.${ko('답이 들리면 CATCH! 선택지는 그 뒤에만 나옵니다.')}</li>
+      <li>Score 50 for the answer, 30 for timing and 20 for no rewinds.${ko('정답 50점, 타이밍 30점, 되감기 없이 20점.')}</li>
+      <li>Use what you learned to solve four cases at the end.${ko('마지막에 배운 내용으로 사건 4개를 풉니다.')}</li>
+    </ol>
+    ${web ? `<div class="row"><button class="btn main" id="ears" type="button">Ears only</button><button class="btn" id="caps" type="button">With English captions</button></div>`
+      : `<div class="card"><b>This file needs a web address to play the video.</b><p>이 파일을 직접 열면 유튜브가 재생을 막습니다. 같은 폴더의 “시작.cmd”(Windows)를 더블클릭하거나, 터미널에서 <code>node start.mjs</code>를 실행하세요.</p></div>`}
+    <p class="credit">Video: <a href="https://www.youtube.com/watch?v=${D.video}" target="_blank" rel="noopener">${esc(D.title)}</a> by ${esc(D.by)}, played from YouTube. Questions are independent and not endorsed by TED.</p>
+  </div><aside class="card"><h2>Words to know</h2><dl class="words">${D.words.map(w => `<div><dt>${esc(w[0])}</dt><dd>${esc(w[1])}${ko(w[2])}</dd></div>`).join('')}</dl></aside></section>`;
+  if (web) { $('ears').onclick = () => begin(false); $('caps').onclick = () => begin(true); }
+}
+
+/* ---------- player ---------- */
+const api = () => new Promise((ok, no) => {
+  if (window.YT?.Player) return ok();
+  window.onYouTubeIframeAPIReady = ok; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = no; document.head.append(s); setTimeout(no, 15000);
+});
+function stopPlayer() { try { P?.destroy(); } catch {} P = null; ready = playing = false; clip = null; }
+function fail(code) {
+  stopPlayer(); G = null;
+  main.innerHTML = `<div class="err"><h2>The video could not play${code ? ` (YouTube error ${esc(code)})` : ''}.</h2><p>Check the internet connection, then try again. 인터넷 연결을 확인하고 다시 시도하세요.</p><p style="margin:14px 0"><a href="https://www.youtube.com/watch?v=${D.video}" target="_blank" rel="noopener">Open it on YouTube</a></p><button class="btn main" id="re" type="button">Back to start</button></div>`;
+  $('re').onclick = intro;
+}
+// Ears only: YouTube may switch captions on by itself, so turn them off again.
+function quiet() { if (!G || G.captions) return; try { P.setOption('captions', 'track', {}); P.unloadModule('captions'); } catch {} }
+const now = () => { try { return P?.getCurrentTime?.() || 0; } catch { return 0; } };
+
+async function begin(captions, only) {
+  stopPlayer();
+  G = { captions, queue: only || D.missions.map((_, i) => i), at: 0, phase: 'brief', pos: 0, log: [], score: 0, retry: !!only, cases: [], text: '' };
+  main.innerHTML = `<section class="game"><div class="left"><div class="screen"><div id="yt"></div></div>
+    <div class="tape" id="tape" aria-hidden="true"></div>
+    <div class="legend"><span><i style="background:#4a5063"></i>Listening zone</span><span><i style="background:var(--sun)"></i>Your catch</span><span><i style="background:#23b877"></i>Where the answer was</span></div>
+    <div class="controls" id="controls"><button class="btn" id="rew" type="button">Rewind 10 s<br><small>−10 points</small></button><button class="buzz" id="buzz" type="button"></button></div></div>
+    <div class="panel" id="panel" aria-live="polite"></div></section>`;
+  $('buzz').onclick = buzz; $('rew').onclick = rewind;
+  const mine = G; mission();
+  try { await api(); } catch { if (G === mine) fail(); return; }
+  if (G !== mine) return;
+  P = new YT.Player('yt', { videoId: D.video, width: '100%', height: '100%',
+    playerVars: { controls: 0, disablekb: 1, rel: 0, playsinline: 1, fs: 0, iv_load_policy: 3, hl: 'en', origin: location.origin, ...(captions ? { cc_load_policy: 1, cc_lang_pref: 'en' } : {}) },
+    events: { onReady: () => { ready = true; P.getIframe().title = D.title; if (G.pos) { P.seekTo(G.pos, true); P.pauseVideo(); } controls(); },
+      onApiChange: quiet,
+      onStateChange: e => { quiet(); playing = e.data === 1 || e.data === 3; if (e.data === 0 && G?.phase === 'listen') toAnswer(null); controls(); },
+      onError: e => fail(e.data) } });
+}
+setInterval(() => {
+  if (!P || !ready || !G) return; const t = now(), h = $('head'); if (h) h.style.left = t / D.length * 100 + '%';
+  if (clip && t >= clip) { P.pauseVideo(); clip = null; }
+  if (G.phase === 'listen' && t >= G.m.to) toAnswer(null);
+}, 100);
+
+/* ---------- mission flow ---------- */
+function mission() {
+  const m = D.missions[G.queue[G.at]];
+  if (G.retry) G.pos = m.from;
+  Object.assign(G, { m, phase: 'brief', caught: null, rew: 0, order: mix(m.o.map((_, i) => i)), r: null });
+  if (ready && Math.abs(now() - G.pos) > 1.5) { P.seekTo(G.pos, true); P.pauseVideo(); }
+  draw(); $('buzz').focus({ preventScroll: true });
+}
+function listen() { G.phase = 'listen'; clip = null; P.seekTo(G.pos, true); P.playVideo(); draw(); }
+function buzz() {
+  if (!ready || !G) return;
+  if (G.phase === 'brief') return listen();
+  if (G.phase === 'listen') { if (!playing) { P.playVideo(); return; } tone(700, .16, 1100, 'square'); toAnswer(now()); }
+}
+function rewind() { if (G?.phase !== 'listen') return; G.rew++; P.seekTo(Math.max(G.pos, now() - 10), true); P.playVideo(); draw(); }
+function toAnswer(t) { P.pauseVideo(); G.caught = t; G.phase = 'answer'; draw(); $('panel').querySelector('.opt')?.focus({ preventScroll: true }); }
+function again() { G.rew++; G.caught = null; listen(); }
+function answer(i) {
+  if (G.phase !== 'answer') return;
+  const [a, b] = G.m.ev, t = G.caught, right = i === 0;
+  const when = t === null ? 'none' : t < a ? 'early' : t <= b + GRACE ? 'hit' : 'late';
+  const p = right ? 50 : 0, e = right ? ({ hit: 30, late: 15 }[when] || 0) : 0, f = right && when !== 'early' ? Math.max(0, 20 - 10 * G.rew) : 0;
+  G.r = { i: G.queue[G.at], pick: i, right, when, t, rew: G.rew, p, e, f, sum: p + e + f };
+  G.log.push(G.r); G.score += G.r.sum; G.phase = 'done';
+  right ? (tone(660, .15), setTimeout(() => tone(880, .22), 120)) : tone(240, .35, 130);
+  G.pos = Math.max(G.pos, t ?? G.m.to);
+  draw(); $('next').focus({ preventScroll: true });
+}
+function hear() { const [a, b] = G.m.ev; clip = b + .6; P.seekTo(a, true); P.playVideo(); }
+function onward() { clip = null; if (ready) P.pauseVideo(); if (++G.at < G.queue.length) return mission(); G.retry ? finish() : cases(); }
+
+/* ---------- drawing ---------- */
+function controls() {
+  if (!G || !$('buzz')) return; const b = $('buzz'), live = G.phase === 'listen';
+  $('controls').hidden = G.phase === 'answer' || G.phase === 'done';
+  b.disabled = !ready; b.textContent = !ready ? 'Loading video…' : G.phase === 'brief' ? 'Play' : playing ? 'CATCH!' : 'Resume';
+  $('rew').disabled = !live;
+}
+function tape() {
+  const pc = s => s / D.length * 100, m = G.m;
+  $('tape').innerHTML = `<div class="zone" style="left:${pc(m.from)}%;width:${pc(m.to - m.from)}%"></div>` +
+    G.log.map(r => { const x = D.missions[r.i]; return `<div class="band" style="left:${pc(x.ev[0])}%;width:${pc(x.ev[1] - x.ev[0])}%"></div>${r.t === null ? '' : `<div class="pin" style="left:${pc(r.t)}%"></div>`}`; }).join('') +
+    (G.phase === 'answer' && G.caught !== null ? `<div class="pin" style="left:${pc(G.caught)}%"></div>` : '') + `<div class="head" id="head" style="left:${pc(now())}%"></div>`;
+}
+function hud() { $('where').textContent = G.phase === 'case' ? `Case ${G.ci + 1}/${D.cases.length}` : `${G.at + 1}/${G.queue.length}`; $('score').textContent = `${G.score} pts`; }
+function draw() {
+  hud(); tape(); controls(); const m = G.m, p = $('panel'), r = G.r;
+  const head = `<p class="kind">Listen for: ${esc(m.kind[0].toLowerCase() + m.kind.slice(1))}</p><h2>${esc(m.q)}${ko(m.ko)}</h2>`;
+  if (G.phase === 'brief') p.innerHTML = head + `<p class="note">Keep this question in mind. Press play when you are ready.${ko('질문을 기억하고, 준비되면 재생하세요.')}</p>`;
+  else if (G.phase === 'listen') p.innerHTML = head + `<p class="note">Hit CATCH as soon as you hear the answer. <span class="key">The space bar works too.</span>${ko('답이 들리는 즉시 CATCH를 누르세요.')}</p>${G.rew ? `<p>Rewinds: ${G.rew}</p>` : ''}`;
+  else if (G.phase === 'answer') {
+    p.innerHTML = head + `<p class="note">${G.caught === null ? `The zone ended before you caught it. What do you think?${ko('구간이 끝났습니다. 들은 내용으로 골라 보세요.')}` : `Caught at ${clock(G.caught)}. What did you hear?${ko('무엇을 들었나요?')}`}</p>
+      <div class="opts">${G.order.map(i => `<button class="opt" type="button" data-o="${i}">${esc(m.o[i][0])}</button>`).join('')}</div>
+      <button class="btn" id="again" type="button">Listen again (−10 points)</button>`;
+    p.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.o)); $('again').onclick = again;
+  } else {
+    const T = { hit: ['Right on time', '정확한 순간'], late: ['A little late', '조금 늦음'], early: ['Before the answer was said', '답이 나오기 전'], none: ['No catch', '누르지 않음'] }[r.when];
+    const v = !r.right ? ['bad', 'Not this time'] : r.when === 'hit' ? ['good', r.rew ? 'Got it!' : 'Perfect catch!'] : ['mid', 'Right answer'];
+    p.innerHTML = `<p class="verdict ${v[0]}">${v[1]}</p>
+      <table class="pts"><tr><td>Answer</td><td>${r.p}/50</td></tr><tr><td>Timing: ${T[0]}${ko(T[1])}</td><td>${r.e}/30</td></tr><tr><td>Rewinds: ${r.rew}</td><td>${r.f}/20</td></tr></table>
+      <div class="exp">${r.right ? '' : `<div><h3>You chose</h3><p>${esc(m.o[r.pick][0])}</p><p class="note" style="margin:0">${esc(m.o[r.pick][1])}${ko(m.o[r.pick][2])}</p></div>`}
+      <div><h3>Answer</h3><p><b>${esc(m.o[0][0])}</b></p></div>
+      <div><h3>Listen for this at ${clock(m.ev[0])}</h3><p>“${esc(m.cue)}”</p><p class="note" style="margin:0">${esc(m.why)}${ko(m.whyKo)}</p></div></div>
+      <div class="row"><button class="btn" id="hear" type="button">Hear it again</button>${!G.retry && G.at === G.queue.length - 1 ? '<button class="btn" id="rest" type="button">Watch the ending</button>' : ''}<button class="btn main" id="next" type="button">${G.at < G.queue.length - 1 ? 'Next question' : G.retry ? 'See results' : 'Go to the cases'}</button></div>`;
+    $('hear').onclick = hear; $('next').onclick = onward;
+    if ($('rest')) $('rest').onclick = () => { clip = null; P.seekTo(G.pos, true); P.playVideo(); };
+  }
+}
+
+/* ---------- cases ---------- */
+function cases() { stopPlayer(); G.phase = 'case'; G.ci = 0; drawCase(); }
+function drawCase(pick = null) {
+  hud(); const c = D.cases[G.ci], done = pick !== null, right = pick === c.a;
+  main.innerHTML = `<section class="wide"><h1>Case ${G.ci + 1}</h1><p class="case">${esc(c.t)}${ko(c.ko)}</p>
+    ${done ? `<p class="verdict ${right ? 'good' : 'bad'}">${right ? `Solved! +${CASE}` : 'Not this time'}</p><p><b>${esc(c.o[c.a])}</b></p><p class="note">${esc(c.why)}${ko(c.whyKo)}</p><button class="btn main" id="next" type="button">${G.ci < D.cases.length - 1 ? 'Next case' : 'See results'}</button>`
+      : `<div class="opts">${c.o.map((o, i) => `<button class="opt" type="button" data-c="${i}">${esc(o)}</button>`).join('')}</div>`}</section>`;
+  window.scrollTo(0, 0);
+  main.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const i = +b.dataset.c, ok = i === c.a; G.cases.push(ok); if (ok) G.score += CASE; ok ? tone(780, .2, 980) : tone(240, .35, 130); drawCase(i); $('next').focus({ preventScroll: true }); });
+  if (done) $('next').onclick = () => { if (++G.ci < D.cases.length) drawCase(); else finish(); };
+}
+
+/* ---------- end ---------- */
+function finish() {
+  stopPlayer(); G.phase = 'end'; const max = G.queue.length * 100 + (G.retry ? 0 : D.cases.length * CASE), q = G.score / max;
+  const miss = G.log.filter(r => r.sum < 80).map(r => r.i), W = { hit: 'caught on time', late: 'caught late', early: 'caught too early', none: 'not caught' };
+  $('where').textContent = ''; $('score').textContent = `${G.score} pts`;
+  const line = r => `${r.right ? 'Correct' : 'Wrong'}, ${W[r.when]}${r.rew ? `, ${r.rew} rewind${r.rew > 1 ? 's' : ''}` : ''}`;
+  main.innerHTML = `<section class="wide"><h1>${q >= .9 ? 'Sharp ears!' : q >= .7 ? 'Strong listening' : q >= .45 ? 'Good progress' : 'Worth another listen'}</h1><p class="case"><b>${G.score}</b> of ${max} points</p>
+    <ul class="log">${G.log.map(r => `<li><b>${esc(D.missions[r.i].kind)}</b><span class="num">${r.sum}</span><span class="d">${line(r)}</span></li>`).join('')}
+    ${G.retry ? '' : `<li><b>Cases</b><span class="num">${G.cases.filter(Boolean).length * CASE}</span><span class="d">${G.cases.filter(Boolean).length} of ${D.cases.length} solved</span></li>`}</ul>
+    <label for="sum">Finish the speaker’s message in your own words.${ko('화자의 핵심 메시지를 자기 말로 완성해 보세요.')}</label>
+    <textarea id="sum" placeholder="Being bilingual may not …, but it …"></textarea>
+    <div class="row" style="margin-top:16px">${miss.length ? `<button class="btn main" id="retry" type="button">Retry ${miss.length} missed</button>` : ''}<button class="btn" id="copy" type="button">Copy results</button><button class="btn" id="home" type="button">Start over</button></div></section>`;
+  window.scrollTo(0, 0);
+  const caps = G.captions, log = G.log, cs = G.cases, sc = G.score, rt = G.retry;
+  if (miss.length) $('retry').onclick = () => begin(caps, miss);
+  $('home').onclick = intro;
+  $('copy').onclick = async () => {
+    const text = `Catch It! ${D.title}\n${rt ? 'Retry' : caps ? 'With captions' : 'Ears only'}: ${sc}/${max}\n` + log.map(r => `- ${D.missions[r.i].kind}: ${r.sum}, ${line(r)}`).join('\n') + (rt ? '' : `\n- Cases: ${cs.filter(Boolean).length}/${D.cases.length}`) + `\nMy summary: ${$('sum').value.trim() || '(empty)'}`;
+    try { await navigator.clipboard.writeText(text); $('copy').textContent = 'Copied'; } catch { $('sum').value = text; $('sum').select(); $('copy').textContent = 'Copy the text above'; }
+  };
+}
+addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && G?.phase === 'listen' && !e.target.closest?.('button,textarea,a')) { e.preventDefault(); buzz(); } });
+intro();
+})();
+</script>
+</body>
+</html>
